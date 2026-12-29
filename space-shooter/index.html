@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Beetle Belt</title>
-<meta name="claude:search" content="A space shooter arcade game. Fly a small cream rocket, shoot waves of space beetles, catch power-up pods and beat a giant boss beetle every fifth wave. Keyboard, mouse or touch. Deep teal space with a coral ringed planet. Similar to Galaga or Space Invaders, a shoot 'em up.">
+<meta name="claude:search" content="A space shooter arcade game. Fly a small cream rocket, shoot waves of space beetles, catch power-up pods and beat a giant beetle or moth boss every fifth wave. Choose from three ships and three difficulty levels. Keyboard, mouse or touch. Deep teal space with a coral ringed planet. Similar to Galaga or Space Invaders, a shoot 'em up.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@500;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -41,12 +41,12 @@
         <dt>Fire</dt><dd>Hold Space</dd>
         <dt>Nova blast</dt><dd>X, when fully charged</dd>
         <dt>Pause</dt><dd>P or Esc</dd>
-        <dt>Sound</dt><dd>M</dd>
+        <dt>Sound and music</dt><dd>M</dd>
         <dt>Touch or mouse</dt><dd>Drag to fly, fires by itself</dd>
       </dl>
     </div>
     <div class="buttons">
-      <button id="soundButton" type="button">Sound on</button>
+      <button id="soundButton" type="button">All sound</button>
       <button id="pauseButton" type="button" disabled>Pause</button>
     </div>
   </header>
@@ -65,16 +65,36 @@
 
       <section class="overlay" id="overlay" aria-live="polite">
         <h2 id="overlayTitle">Ready, pilot?</h2>
-        <p id="overlayText">Kills charge your Nova blast. At 100%, press X or tap its button.</p>
-        <ul class="pods" id="pods">
+        <p id="overlayText">Choose your ship and level.</p>
+        <div id="picks">
+          <fieldset class="ships"><legend>Ship</legend>
+            <label><input type="radio" name="ship" id="ship-comet" value="comet"><span>
+              <svg viewBox="-28 -28 56 56" aria-hidden="true"><g transform="scale(1 1)"><path d="M-6 14 0 27 6 14" fill="#ffd66b"/><path d="M-7-2-21 16-19 20-6 14" fill="#ff7a62"/><path d="M7-2 21 16 19 20 6 14" fill="#c43d4b"/><path d="M0-25C12-12 11 8 7 17H-7C-11 8-12-12 0-25" fill="#fff1dc"/><circle cy="-5" r="5.5" fill="#0b3a44"/></g></svg>Comet</span></label>
+            <label><input type="radio" name="ship" id="ship-swift" value="swift"><span>
+              <svg viewBox="-28 -28 56 56" aria-hidden="true"><g transform="scale(0.8 1)"><path d="M-6 14 0 27 6 14" fill="#ffd66b"/><path d="M-7-2-21 16-19 20-6 14" fill="#6fd3f2"/><path d="M7-2 21 16 19 20 6 14" fill="#2f8fb3"/><path d="M0-25C12-12 11 8 7 17H-7C-11 8-12-12 0-25" fill="#fff1dc"/><circle cy="-5" r="5.5" fill="#0b3a44"/></g></svg>Swift</span></label>
+            <label><input type="radio" name="ship" id="ship-tank" value="tank"><span>
+              <svg viewBox="-28 -28 56 56" aria-hidden="true"><g transform="scale(1.25 1)"><path d="M-6 14 0 27 6 14" fill="#ffd66b"/><path d="M-7-2-21 16-19 20-6 14" fill="#ffd66b"/><path d="M7-2 21 16 19 20 6 14" fill="#d98a3d"/><path d="M0-25C12-12 11 8 7 17H-7C-11 8-12-12 0-25" fill="#fff1dc"/><circle cy="-5" r="5.5" fill="#0b3a44"/></g></svg>Tank</span></label>
+          </fieldset>
+          <p id="shipAbout">Balanced: good speed, three lives.</p>
+          <fieldset><legend>Level</legend>
+            <label><input type="radio" name="level" id="level-easy" value="easy"><span>Easy</span></label>
+            <label><input type="radio" name="level" id="level-normal" value="normal"><span>Normal</span></label>
+            <label><input type="radio" name="level" id="level-hard" value="hard"><span>Hard</span></label>
+          </fieldset>
+          <p>Easy gives half points, Hard gives double.</p>
+        </div>
+        <div id="help" hidden>
+          <p>Drag to fly and fire, or use the arrow keys and hold Space. Kills charge your Nova blast. At 100%, press X or tap its button.</p>
+        <ul class="pods">
           <li><i class="spread"></i><b>Spread</b> more shots, until you are hit</li>
           <li><i class="rapid"></i><b>Rapid</b> faster fire for 8 seconds</li>
           <li><i class="shield"></i><b>Shield</b> blocks one hit</li>
           <li><i class="wing"></i><b>Wingman</b> a helper for 12 seconds</li>
           <li><i class="repair"></i><b>Repair</b> one extra life, up to 5</li>
         </ul>
+        </div>
         <button id="startButton" class="primary" type="button">Start game</button>
-        <p class="touch">Drag to fly and fire, or use the arrow keys and hold Space. P pauses.</p>
+        <button id="helpButton" type="button">How to play</button>
       </section>
     </div>
   </div>

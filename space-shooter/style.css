@@ -110,7 +110,18 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; outline:
   background: rgb(6 37 45 / .84);
   overflow: auto;
 }
-.overlay[hidden], .pods[hidden] { display: none; }
+[hidden] { display: none !important; }
+
+#picks, #help { width: 100%; max-width: 350px; display: grid; gap: 10px; justify-items: center; }
+#picks p { font-size: 15px; }
+fieldset { width: 100%; margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+legend { padding: 0 0 4px; font-weight: 700; }
+label { position: relative; cursor: pointer; }
+label input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+label span { min-height: 44px; display: grid; place-items: center; align-content: center; border: 2px solid rgb(255 241 220 / .4); border-radius: 10px; font-weight: 700; }
+label svg { width: 52px; height: 52px; margin-top: 4px; }
+input:checked + span { border-color: var(--mint); background: #125563; }
+input:focus-visible + span { outline: 3px solid var(--mint); outline-offset: 2px; }
 .overlay h2 { font-size: clamp(26px, 9cqw, 38px); }
 .overlay p { margin: 0; max-width: 34ch; }
 .pods { list-style: none; margin: 0; padding: 0; text-align: left; display: grid; gap: 8px; font-size: 15px; }
@@ -128,7 +139,6 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; outline:
   h1 { font-size: 52px; }
   .info { display: block; }
   .info p { margin: 0 0 22px; max-width: 34ch; }
-  .touch { display: none; }
   dl { margin: 10px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; }
   dt { font-weight: 700; }
   dd { margin: 0; }
@@ -137,4 +147,5 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; outline:
   aside li { display: flex; justify-content: space-between; gap: 12px; max-width: 260px; padding: 7px 0; border-bottom: 1px solid rgb(255 241 220 / .3); }
   aside li b { font-size: 20px; font-variant-numeric: tabular-nums; }
 }
-@media (max-width: 380px) { .overlay { gap: 9px; padding: 40px 14px 10px; } .overlay p { font-size: 15px; } .pods { gap: 5px; } .pods { font-size: 14px; } h1 { font-size: 20px; } button { padding: 0 10px; } }
+@media (max-width: 350px) { .overlay .primary, #helpButton { padding: 0 14px; } .overlay { gap: 6px !important; } #overlayText { display: none; } }
+@media (max-width: 380px) { .overlay { gap: 9px; padding: 40px 14px 10px; } .overlay p { font-size: 15px; } .pods { gap: 3px; } #picks, #help { gap: 6px; } label svg { width: 38px; height: 38px; margin: 0; } .overlay h2 { font-size: 22px; } .overlay .primary { min-height: 44px; } .pods { font-size: 14px; } h1 { font-size: 20px; } button { padding: 0 10px; } }
