@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Beetle Belt</title>
+<meta name="claude:search" content="A space shooter arcade game. Fly a small cream rocket, shoot waves of space beetles, catch power-up pods and beat a giant boss beetle every fifth wave. Keyboard, mouse or touch. Deep teal space with a coral ringed planet. Similar to Galaga or Space Invaders, a shoot 'em up.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Decorative planet behind the whole page -->
+<svg class="scene" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="planet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff9a7a"/><stop offset="1" stop-color="#e2504a"/>
+    </linearGradient>
+    <clipPath id="disc"><circle cx="1010" cy="640" r="330"/></clipPath>
+  </defs>
+  <circle cx="150" cy="650" r="90" fill="#1c6670"/>
+  <path d="M150 740a90 90 0 0 0 62-155a105 105 0 0 1-62 155z" fill="#124a55"/>
+  <circle cx="1010" cy="640" r="330" fill="url(#planet)"/>
+  <g clip-path="url(#disc)">
+    <path d="M660 520q180 60 360 0t360 20v50q-190 40-370-10t-350 20z" fill="#ffb596" opacity=".6"/>
+    <path d="M660 690q180-50 360 10t360-20v60q-190 40-370-10t-350 20z" fill="#b93445" opacity=".5"/>
+    <path d="M1240 330a360 360 0 0 1-420 640h560V330z" fill="#8f2540" opacity=".45"/>
+  </g>
+  <path d="M560 800C700 690 1000 560 1260 500" fill="none" stroke="#ffe9cf" stroke-width="16" opacity=".85"/>
+  <path d="M590 830C740 720 1010 600 1260 545" fill="none" stroke="#ffc9a8" stroke-width="7" opacity=".7"/>
+</svg>
+
+<main>
+  <header>
+    <h1>Beetle Belt</h1>
+    <div class="info">
+      <p>The beetles have reached the belt. Hold them off, and watch for the big one every fifth wave.</p>
+      <h2>Controls</h2>
+      <dl>
+        <dt>Move</dt><dd>Arrow keys or WASD</dd>
+        <dt>Fire</dt><dd>Hold Space</dd>
+        <dt>Pause</dt><dd>P or Esc</dd>
+        <dt>Sound</dt><dd>M</dd>
+        <dt>Touch or mouse</dt><dd>Drag to fly, fires by itself</dd>
+      </dl>
+    </div>
+    <div class="buttons">
+      <button id="soundButton" type="button">Sound on</button>
+      <button id="pauseButton" type="button" disabled>Pause</button>
+    </div>
+  </header>
+
+  <div class="fit">
+    <div class="stage" id="stage">
+      <canvas id="game" tabindex="-1" aria-label="Game area"></canvas>
+
+      <div class="hud">
+        <div><b id="score">0</b><span id="combo">×1</span></div>
+        <div id="wave">Wave 1</div>
+        <div id="lives" role="img" aria-label="3 lives"></div>
+      </div>
+
+      <section class="overlay" id="overlay" aria-live="polite">
+        <h2 id="overlayTitle">Ready, pilot?</h2>
+        <p id="overlayText">Kills in a row raise your multiplier. Getting hit resets it.</p>
+        <ul class="pods" id="pods">
+          <li><i class="spread"></i><b>Spread</b> more shots, until you are hit</li>
+          <li><i class="rapid"></i><b>Rapid</b> faster fire for 8 seconds</li>
+          <li><i class="shield"></i><b>Shield</b> blocks one hit</li>
+          <li><i class="repair"></i><b>Repair</b> one extra life, up to 5</li>
+        </ul>
+        <button id="startButton" class="primary" type="button">Start game</button>
+        <p class="touch">Drag to fly and fire, or use the arrow keys and hold Space. P pauses.</p>
+      </section>
+    </div>
+  </div>
+
+  <aside>
+    <h2>Best scores</h2>
+    <ol id="scores"></ol>
+  </aside>
+</main>
+
+<script src="game.js"></script>
+</body>
+</html>
