@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Beetle Belt 3D</title>
-<meta name="claude:search" content="A 3D driving shooter game. Drive a cream and coral moon rover with real spring suspension over sand dunes and shoot or ram waves of giant beetles, with a boss every fifth wave. HDR sunset sky with a ringed planet, soft shadows, motion blur and instancing, each effect with a switch where useful. Keyboard, mouse or touch. An arena shooter, buggy game, WebGL three.js demo.">
+<meta name="claude:search" content="A 3D driving shooter game. Drive a moon rover with real spring suspension over sand dunes and shoot or ram waves of giant beetles that chase, circle and shoot, with a boss every fifth wave. Realistic desert planet with a ringed planet in the sky, dust, tyre tracks and soft shadows. Keyboard, or touch with a joystick, camera swipes and settings. An arena shooter, buggy game, WebGL three.js demo.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@500;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -12,48 +12,95 @@
 <canvas id="game" tabindex="-1" aria-label="Game view"></canvas>
 
 <div id="hud" hidden>
-  <div class="top">
-    <div>
-      <b id="score">0</b> <span id="wave">Wave 1</span>
-      <div class="bar" id="healthBar" role="progressbar" aria-label="Rover health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="health"></i></div>
-      <span id="speed">0 km/h</span>
-    </div>
-    <div class="bar boss" id="bossBar" hidden><i id="bossHealth"></i></div>
-    <button id="pauseButton" type="button">Pause</button>
+  <div class="panel">
+    <div class="row"><b id="wave">Wave 1</b><span id="left">Get ready</span></div>
+    <div class="meter"><span>Health</span><div class="bar" id="healthBar" role="progressbar" aria-label="Rover health" aria-valuemin="0" aria-valuemax="100"><i id="health"></i></div></div>
+    <div class="meter"><span>Boost</span><div class="bar" id="energyBar" role="progressbar" aria-label="Boost energy" aria-valuemin="0" aria-valuemax="100"><i id="energy"></i></div></div>
+    <div class="row"><span><b id="speed">0</b> km/h</span><span id="score">0</span></div>
   </div>
-  <canvas id="radar" width="120" height="120" aria-label="Radar"></canvas>
+  <div class="boss" id="bossBar" hidden><span>Big beetle</span><div class="bar"><i id="bossHealth"></i></div></div>
+  <div class="corner">
+    <button id="pauseButton" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+    <canvas id="radar" width="120" height="120" aria-label="Radar"></canvas>
+  </div>
+  <div id="stick" aria-hidden="true"><i id="knob"></i></div>
   <div class="actions">
-    <button id="boostButton" type="button" tabindex="-1">Boost</button>
+    <button id="fireButton" type="button" tabindex="-1">Fire</button>
     <button id="novaButton" type="button" tabindex="-1" aria-label="Nova blast"><span id="novaText">0%</span></button>
+    <button id="brakeButton" type="button" tabindex="-1">Brake</button>
+    <button id="boostButton" type="button" tabindex="-1"><span id="boostText">Boost</span></button>
   </div>
 </div>
-<div id="message" role="status"></div>
+<div id="message" role="status"><b id="messageTitle"></b><span id="messageDetail"></span></div>
 
 <section id="screen">
-  <div>
+  <div id="main">
     <h1 id="title">Beetle Belt 3D</h1>
-    <p id="text">Drive the rover, shoot the beetles, or hit them at full speed. A big one comes every fifth wave.</p>
-    <button id="startButton" type="button">Start driving</button>
-    <dl>
-      <dt>Drive</dt><dd>Arrow keys or WASD</dd>
-      <dt>Fire</dt><dd>Hold Space, it aims itself</dd>
-      <dt>Boost</dt><dd>Hold Shift</dd>
-      <dt>Nova blast</dt><dd>X at 100%</dd>
-      <dt>Touch</dt><dd>Drag to drive and fire</dd>
+    <p id="text">Drive the rover, shoot the beetles, or hit them at full speed. A beetle that glows is about to attack.</p>
+    <dl id="results" hidden>
+      <dt>Score</dt><dd id="resultScore">0</dd>
+      <dt>Wave</dt><dd id="resultWave">0</dd>
+      <dt>Beetles beaten</dt><dd id="resultKills">0</dd>
+      <dt>Top speed</dt><dd id="resultSpeed">0</dd>
     </dl>
+    <div class="choices">
+      <button id="startButton" type="button">Start driving</button>
+      <button id="restartButton" type="button" hidden>Restart</button>
+      <button id="settingsButton" type="button">Settings</button>
+    </div>
+    <div id="help">
+      <dl class="for-keys">
+        <dt>Drive</dt><dd>Arrow keys or WASD</dd>
+        <dt>Fire</dt><dd>Hold Space, it aims itself</dd>
+        <dt>Boost</dt><dd>Hold Shift</dd>
+        <dt>Brake</dt><dd>B</dd>
+        <dt>Nova blast</dt><dd>X at 100%</dd>
+        <dt>Look around</dt><dd>Drag on the right half</dd>
+      </dl>
+      <dl class="for-touch">
+        <dt>Drive</dt><dd>Joystick on the left</dd>
+        <dt>Look around</dt><dd>Swipe on the right</dd>
+        <dt>Fire</dt><dd>By itself, when a beetle is near</dd>
+        <dt>Buttons</dt><dd>Boost, Brake, and Nova at 100%</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div id="settings" hidden>
+    <h1>Settings</h1>
+    <button id="backButton" type="button">Back</button>
     <fieldset>
-      <legend>Effects</legend>
-      <label><input type="checkbox" id="option-shadows"> Soft shadows</label>
-      <label><input type="checkbox" id="option-springs"> Soft suspension</label>
-      <label><input type="checkbox" id="option-blur"> Motion blur</label>
-      <label><input type="checkbox" id="option-sound"> Sound</label>
+      <legend>Controls</legend>
+      <label class="slide">Steering sensitivity <input type="range" id="option-steering" min="0.5" max="1.6" step="0.05"></label>
+      <label class="slide">Camera sensitivity <input type="range" id="option-cameraSpeed" min="0.3" max="2" step="0.05"></label>
+      <label class="slide">Joystick size <input type="range" id="option-stickSize" min="96" max="176" step="4"></label>
+      <label class="slide">Joystick from the left <input type="range" id="option-stickX" min="0" max="90" step="2"></label>
+      <label class="slide">Joystick from the bottom <input type="range" id="option-stickY" min="0" max="140" step="2"></label>
+      <label><input type="checkbox" id="option-floating"> Joystick moves to my thumb</label>
+      <label><input type="checkbox" id="option-autoFire"> Fire by itself</label>
     </fieldset>
-    <p id="stats">Instancing: counting objects</p>
+    <fieldset>
+      <legend>Picture and sound</legend>
+      <label class="slide">Field of view <input type="range" id="option-fov" min="50" max="85" step="1"></label>
+      <label class="slide">Volume <input type="range" id="option-volume" min="0" max="1" step="0.05"></label>
+      <label class="slide">Graphics <select id="option-detail"><option value="low">Low, fastest</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+      <label><input type="checkbox" id="option-sound"> Sound</label>
+      <label><input type="checkbox" id="option-shadows"> Soft shadows</label>
+      <label><input type="checkbox" id="option-blur"> Motion blur</label>
+      <label><input type="checkbox" id="option-focus"> Depth of field</label>
+      <label><input type="checkbox" id="option-springs"> Soft suspension</label>
+    </fieldset>
+    <button id="resetSettings" type="button">Reset settings</button>
+    <p id="stats">Counting objects</p>
   </div>
 </section>
 
 <script src="vendor/three.min.js"></script>
 <script src="physics.js"></script>
+<script src="controls.js"></script>
+<script src="sound.js"></script>
+<script src="enemies.js"></script>
+<script src="world.js"></script>
 <script src="graphics.js"></script>
 <script src="game.js"></script>
 </body>
