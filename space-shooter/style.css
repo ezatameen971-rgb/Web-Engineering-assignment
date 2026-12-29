@@ -81,6 +81,22 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; outline:
 #lives { display: flex; gap: 4px; justify-content: end; }
 #lives i { width: 14px; height: 18px; background: var(--cream); clip-path: polygon(50% 0, 78% 45%, 100% 100%, 50% 80%, 0 100%, 22% 45%); }
 
+/* Fills from the bottom as kills charge it */
+#novaButton {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 15px;
+  opacity: .75;
+  touch-action: none;
+  background: linear-gradient(to top, #23788a var(--charge, 0%), var(--deep) 0);
+}
+#novaButton.ready { opacity: 1; background: var(--mint); color: #031a20; }
+
 .overlay {
   position: absolute;
   inset: 0;
@@ -88,7 +104,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; outline:
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: 14px;
   text-align: center;
   background: rgb(6 37 45 / .84);
@@ -103,6 +119,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; outline:
 .rapid { background: #ffd66b; }
 .shield { background: #6fd3f2; }
 .repair { background: #9ff0d0; }
+.wing { background: #f3a6c0; }
 
 /* Wide screens: title and controls left, scores right */
 @media (min-width: 1000px) {
@@ -120,4 +137,4 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; outline:
   aside li { display: flex; justify-content: space-between; gap: 12px; max-width: 260px; padding: 7px 0; border-bottom: 1px solid rgb(255 241 220 / .3); }
   aside li b { font-size: 20px; font-variant-numeric: tabular-nums; }
 }
-@media (max-width: 380px) { .pods { font-size: 14px; } h1 { font-size: 20px; } button { padding: 0 10px; } }
+@media (max-width: 380px) { .overlay { gap: 9px; padding: 40px 14px 10px; } .overlay p { font-size: 15px; } .pods { gap: 5px; } .pods { font-size: 14px; } h1 { font-size: 20px; } button { padding: 0 10px; } }

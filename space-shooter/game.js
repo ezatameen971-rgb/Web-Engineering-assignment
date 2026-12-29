@@ -21,6 +21,8 @@ const BEETLES = {
   grub:    { hp: 1, radius: 17, points: 50,  shell: '#ff7a62', shade: '#c43d4b' },
   darter:  { hp: 1, radius: 14, points: 80,  shell: '#ffd66b', shade: '#d98a3d' },
   spitter: { hp: 3, radius: 19, points: 120, shell: '#f3a6c0', shade: '#b8527f' },
+  splitter: { hp: 2, radius: 21, points: 100, shell: '#5fc4c9', shade: '#23788a' },  // breaks into two mites
+  mite:    { hp: 1, radius: 11, points: 40,  shell: '#9be3dc', shade: '#3f9aa3' },
   boss:    { hp: 60, radius: 62, points: 2000, shell: '#e2504a', shade: '#8f2540' },
 };
 const PODS = {
@@ -28,6 +30,7 @@ const PODS = {
   rapid:  { color: '#ffd66b', letter: 'R' },
   shield: { color: '#6fd3f2', letter: 'O' },
   repair: { color: '#9ff0d0', letter: '+' },
+  wing:   { color: '#f3a6c0', letter: 'W' },
 };
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -52,7 +55,9 @@ function newGame() {
     waveReady: false,
     diveTimer: 3,
     shake: 0,
-    ship: { x: WIDTH / 2, y: HEIGHT - 90, radius: 11, cooldown: 0, safe: 0, spread: 1, rapid: 0, shield: false },
+    nova: 0,                    // blast charge, 0 to 100
+    novaRing: 0,                // size of the blast ring while it is spreading
+    ship: { x: WIDTH / 2, y: HEIGHT - 90, radius: 11, cooldown: 0, safe: 0, spread: 1, rapid: 0, shield: false, wing: 0, wingCooldown: 0 },
     shots: [], bolts: [], beetles: [], pods: [], sparks: [],
   };
 }
@@ -79,6 +84,7 @@ addEventListener('keydown', event => {
   if (event.repeat) return;
   if (event.code === 'KeyP' || event.code === 'Escape') togglePause();
   if (event.code === 'KeyM') toggleSound();
+  if (event.code === 'KeyX') useNova();
 });
 addEventListener('keyup', event => keys.delete(event.code));
 
@@ -195,6 +201,7 @@ function spawnWave() {
     if (row === 0 && state.wave >= 2) type = 'spitter';
     if (row === 1 && state.wave >= 3) type = 'darter';
     for (let column = 0; column < columns; column++) {
+      if (row === 2) type = column % 2 ? 'splitter' : 'grub';
       const x = WIDTH / 2 + (column - (columns - 1) / 2) * 56;
       addBeetle(type, x, 90 + row * 48, row * 0.35 + column * 0.07);
     }
@@ -217,6 +224,8 @@ function addBeetle(type, homeX, homeY, delay, hp = BEETLES[type].hp) {
 function update(dt) {
   state.time += dt;
   state.shake = Math.max(0, state.shake - dt * 30);
+  if (state.novaRing > 0) state.novaRing += 1300 * dt;
+  if (state.novaRing > 900) state.novaRing = 0;
   updateShip(dt);
 
   if (!state.waveReady) {
@@ -272,7 +281,17 @@ function updateShip(dt) {
     }
     beep(720, 320, 0.08, 'square', 0.025);
   }
+
+  // The wingman flies on the side with more room and fires by itself
+  ship.wing = Math.max(0, ship.wing - dt);
+  ship.wingCooldown -= dt;
+  if (ship.wing > 0 && ship.wingCooldown <= 0) {
+    ship.wingCooldown = 0.3;
+    state.shots.push({ x: wingX(), y: ship.y - 4, vx: 0, vy: -620, radius: 4 });
+  }
 }
+
+const wingX = () => state.ship.x + (state.ship.x > WIDTH / 2 ? -40 : 40);
 
 // Every so often one beetle leaves the formation and dives at the player
 function updateDives(dt) {
@@ -388,6 +407,7 @@ function killBeetle(beetle) {
   const info = BEETLES[beetle.type];
   state.score += info.points * multiplier();
   state.streak += 1;
+  state.nova = Math.min(100, state.nova + (beetle.type === 'boss' ? 40 : 4));
   burst(beetle.x, beetle.y, info.shell, beetle.type === 'boss' ? 70 : 14);
   beep(260, 60, 0.2, 'triangle', 0.12);
 
@@ -396,10 +416,32 @@ function killBeetle(beetle) {
     state.shake = 14;
     dropPod(beetle.x - 40, beetle.y, 'repair');
     dropPod(beetle.x + 40, beetle.y, 'spread');
+  } else if (beetle.type === 'splitter') {
+    for (const side of [-1, 1]) {
+      addBeetle('mite', beetle.homeX + side * 14, beetle.homeY, 0);
+      const mite = state.beetles.at(-1);
+      Object.assign(mite, { x: beetle.x + side * 14, y: beetle.y, vx: side * 140, mode: 'dive' });
+    }
   } else if (Math.random() < 0.1) {
-    const kinds = ['spread', 'spread', 'rapid', 'rapid', 'shield', 'shield', 'repair'];
+    const kinds = ['spread', 'spread', 'rapid', 'rapid', 'shield', 'shield', 'wing', 'wing', 'repair'];
     dropPod(beetle.x, beetle.y, kinds[Math.floor(Math.random() * kinds.length)]);
   }
+}
+
+// Nova blast: clears every bullet, destroys small beetles and hurts the boss
+function useNova() {
+  if (state.mode !== 'playing' || state.nova < 100) return;
+  state.bolts = [];
+  for (const beetle of [...state.beetles]) {   // a copy, because splitters add new beetles
+    if (beetle.y < -20) continue;              // not on screen yet
+    beetle.hp -= beetle.type === 'boss' ? 15 : 5;
+    beetle.flash = 0.2;
+    if (beetle.hp <= 0) killBeetle(beetle);
+  }
+  state.nova = 0;                              // last, so that these kills do not recharge it
+  state.novaRing = 1;
+  state.shake = 12;
+  beep(90, 700, 0.5, 'sawtooth', 0.08);
 }
 
 const dropPod = (x, y, kind) => state.pods.push({ x: clamp(x, 24, WIDTH - 24), y, kind });
@@ -409,6 +451,7 @@ function collect(pod) {
   if (pod.kind === 'spread') ship.spread = Math.min(4, ship.spread + 1);
   if (pod.kind === 'rapid') ship.rapid = 8;
   if (pod.kind === 'shield') ship.shield = true;
+  if (pod.kind === 'wing') ship.wing = 12;
   if (pod.kind === 'repair') state.lives = Math.min(MAX_LIVES, state.lives + 1);
   state.score += 100;
   burst(pod.x, pod.y, PODS[pod.kind].color, 12);
@@ -529,12 +572,26 @@ function draw() {
   }
   ctx.globalAlpha = 1;
 
+  if (state.novaRing > 0) {
+    ctx.strokeStyle = '#9ff0d0';
+    ctx.lineWidth = 10;
+    ctx.globalAlpha = 1 - state.novaRing / 900;
+    ctx.beginPath(); ctx.arc(state.ship.x, state.ship.y, state.novaRing, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
   if (state.mode === 'playing' && !state.waveReady) drawBanner();
   drawBossBar();
 }
 
 function drawShip() {
   const ship = state.ship;
+  if (ship.wing > 2 || Math.floor(ship.wing * 8) % 2) {          // blinks before it leaves
+    const x = wingX();
+    shape('#b8527f', [[x, ship.y - 8], [x + 14, ship.y + 14], [x - 14, ship.y + 14]]);
+    oval(x, ship.y + 3, 6, 13, '#f3a6c0');
+    circle(x, ship.y, 3, '#0b3a44');
+  }
   if (ship.safe > 0 && Math.floor(ship.safe * 10) % 2) return;   // blink after a hit
   ctx.save();
   ctx.translate(ship.x, ship.y);
@@ -647,6 +704,10 @@ function showHud() {
   setText('score', state.score.toLocaleString());
   setText('combo', `×${multiplier()}`);
   setText('wave', `Wave ${Math.max(1, state.wave)}`);
+  const ready = state.nova >= 100;
+  setText('novaText', ready ? 'Nova!' : `${state.nova}%`);
+  $('novaButton').classList.toggle('ready', ready);
+  $('novaButton').style.setProperty('--charge', `${state.nova}%`);
   const lives = $('lives');
   if (lives.childElementCount !== state.lives) {
     lives.replaceChildren(...Array.from({ length: state.lives }, () => document.createElement('i')));
@@ -702,6 +763,10 @@ function gameOver() {
 }
 
 $('startButton').addEventListener('click', play);
+// pointerdown, because a second finger never causes a click while the first one flies
+$('novaButton').addEventListener('pointerdown', useNova);
+$('novaButton').addEventListener('click', useNova);
+$('novaButton').addEventListener('mousedown', event => event.preventDefault());   // keep focus on the game
 $('pauseButton').addEventListener('click', togglePause);
 $('soundButton').addEventListener('click', () => {
   toggleSound();
@@ -723,7 +788,8 @@ function frame(now) {
 
 function boot(saved) {
   if (saved?.ship) {              // the hosted page was updated mid-game: carry on, paused
-    state = saved;
+    const fresh = newGame();      // fills in anything an older version did not have
+    state = { ...fresh, ...saved, ship: { ...fresh.ship, ...saved.ship } };
     if (state.mode === 'playing') pause();
     else if (state.mode === 'paused') showOverlay('Paused', 'Take a breath. The beetles will wait.', 'Resume', true);
     else state.mode = 'menu';

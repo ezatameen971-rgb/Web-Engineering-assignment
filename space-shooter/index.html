@@ -39,6 +39,7 @@
       <dl>
         <dt>Move</dt><dd>Arrow keys or WASD</dd>
         <dt>Fire</dt><dd>Hold Space</dd>
+        <dt>Nova blast</dt><dd>X, when fully charged</dd>
         <dt>Pause</dt><dd>P or Esc</dd>
         <dt>Sound</dt><dd>M</dd>
         <dt>Touch or mouse</dt><dd>Drag to fly, fires by itself</dd>
@@ -60,13 +61,16 @@
         <div id="lives" role="img" aria-label="3 lives"></div>
       </div>
 
+      <button id="novaButton" type="button" tabindex="-1" aria-label="Nova blast"><span id="novaText">0%</span></button>
+
       <section class="overlay" id="overlay" aria-live="polite">
         <h2 id="overlayTitle">Ready, pilot?</h2>
-        <p id="overlayText">Kills in a row raise your multiplier. Getting hit resets it.</p>
+        <p id="overlayText">Kills charge your Nova blast. At 100%, press X or tap its button.</p>
         <ul class="pods" id="pods">
           <li><i class="spread"></i><b>Spread</b> more shots, until you are hit</li>
           <li><i class="rapid"></i><b>Rapid</b> faster fire for 8 seconds</li>
           <li><i class="shield"></i><b>Shield</b> blocks one hit</li>
+          <li><i class="wing"></i><b>Wingman</b> a helper for 12 seconds</li>
           <li><i class="repair"></i><b>Repair</b> one extra life, up to 5</li>
         </ul>
         <button id="startButton" class="primary" type="button">Start game</button>
